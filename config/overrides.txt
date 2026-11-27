@@ -1,0 +1,4 @@
+# Lifted functions replaced by native code (runtime/native/as2_native.c, nfs_override_lookup).
+# libvorbis' two hot spots while music plays: the x87 emulation made them ~30% of the game thread.
+00564060    libvorbis mdct_backward
+00569970    libvorbis vorbis_lsp_to_curve (floor0)

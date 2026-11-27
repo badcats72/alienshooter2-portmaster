@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "name": "alienshooter2.zip",
+  "items": ["Alien Shooter 2 Reloaded.sh", "alienshooter2"],
+  "items_opt": [],
+  "attr": {
+    "title": "Alien Shooter 2: Reloaded",
+    "porter": ["Claude"],
+    "desc": "Alien Shooter 2: Reloaded (GOG), statically recompiled to ARM64 with a Direct3D 9 to OpenGL ES 2 layer. Copy the GOG game files into alienshooter2/gamedata.",
+    "inst": "Copy the contents of the GOG game folder (AlienShooter.exe and its data) into ports/alienshooter2/gamedata/.",
+    "genres": ["action"],
+    "image": {},
+    "rtr": false,
+    "exp": false,
+    "runtime": [],
+    "reqs": [],
+    "arch": ["aarch64"]
+  }
+}

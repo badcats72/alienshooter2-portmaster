@@ -1,0 +1,30 @@
+# Derived from the game's executable or data: build them from your own copy, never commit them.
+*.aarch64
+*.aarch64.*
+work/
+gen/
+recomp_*.c
+recomp_*.h
+recomp_dispatch.c
+recomp_imports.c
+lift_stats.json
+AlienShooter.exe
+gamedata/
+
+# Artwork taken from the game (EmulationStation images) and the GOG icon
+port/*.png
+
+# Logs and dumps from the device
+*.log
+log*.txt
+mem*.txt
+*.pam
+*.ppm
+shadercache/
+shaderdump/
+captures-*/
+
+# Release package and GitHub copy (binary inside)
+dist/
+# The user's save backups
+save-utilisateur-*/

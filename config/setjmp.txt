@@ -1,0 +1,8 @@
+# MSVC CRT setjmp/longjmp in AlienShooter.exe (GOG), found by the 'VC20' jmp_buf cookie (0x56433230).
+# run_lift.py turns direct calls to them into RECOMP_SETJMP_CALL (a native setjmp in the calling
+# function) and calls of as2_longjmp (runtime/native/as2_native.c). D3DX's libjpeg error handler
+# longjmps out of a failed JPEG probe when the image loader tries formats in turn.
+#
+# VA        kind
+0056FD1C    setjmp     _setjmp3
+0056FC68    longjmp    longjmp
