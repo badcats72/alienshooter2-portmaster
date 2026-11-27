@@ -694,6 +694,7 @@ void bindImports(uint32_t base, uint32_t size, uint32_t directoryRva, uint32_t d
     }
     if (!terminated) throw GuestStop("Unterminated PE import descriptors");
 }
+extern "C" void d3d9AddNotice(const char* text, uint32_t rgba, int seconds);   // d3d9_gles.cpp: a message over the first seconds
 extern "C" const char nfs_exe_lifted_from[] __attribute__((weak));   // recomp_variant.c
 // The launcher (ports/r36s/package/NFSU2.sh) finds this string in the binary to check the exe before starting.
 extern "C" __attribute__((used)) const char nfs_exe_built_for[] = NFS_EXE_BUILT_FOR;
@@ -708,14 +709,24 @@ void loadImage(const char* path) {
         nt.FileHeader.SizeOfOptionalHeader<sizeof(pe_opt_header32)) throw GuestStop("Expected x86 PE32");
     auto opt=nt.OptionalHeader; imageBase=opt.ImageBase; imageSize=opt.SizeOfImage;
     resourceRva=opt.DataDirectory[2].VirtualAddress;resourceSize=opt.DataDirectory[2].Size;
-    // The lifted code and the exe mapped here must be the same build: a lift of one exe runs the other's data
-    // into wrong code. The lifted entry point must exist, and the file must be the GOG exe it was lifted from.
-    if (imageBase!=0x400000 || !recomp_lookup(imageBase+opt.AddressOfEntryPoint))
-        throw GuestStop("PE layout does not match the lifted AlienShooter.exe code");
-    if (file.size() != NFS_EXE_SIZE)
-        throw GuestStop(std::string(NFS_EXE_NAME)+" is "+std::to_string(file.size())+" bytes, but this build was lifted from the "+
-                        std::to_string(NFS_EXE_SIZE)+"-byte "+NFS_EXE_ID+" exe");
-    NFS_RUNTIME_LOG(ANDROID_LOG_INFO,"NFSU2","%s %s (%zu bytes) matches the lifted code",NFS_EXE_NAME,NFS_EXE_ID,file.size());
+    // The lifted code is the GOG exe's (file version 1.3.0.0). Another release is tried anyway, with a notice in the
+    // game: it works only as far as its code and data match the GOG one's (a lift of one exe runs the other's data).
+    if (imageBase!=0x400000) throw GuestStop("PE layout does not match the lifted AlienShooter.exe code (image base)");
+    uint64_t fnv=0xcbf29ce484222325ull;
+    for (unsigned char b:file) fnv=(fnv^b)*0x100000001b3ull;
+    const bool tested=file.size()==NFS_EXE_SIZE && fnv==0xfcaacc72440ff0e2ull;
+    const bool entryLifted=recomp_lookup(imageBase+opt.AddressOfEntryPoint)!=nullptr;
+    if (tested) {
+        NFS_RUNTIME_LOG(ANDROID_LOG_INFO,"NFSU2","%s %s (%zu bytes) matches the lifted code",NFS_EXE_NAME,NFS_EXE_ID,file.size());
+        d3d9AddNotice("AlienShooter.exe: GOG 1.3.0.0, the tested version",0xB8D8B0FFu,10);
+    } else {
+        NFS_RUNTIME_LOG(ANDROID_LOG_WARN,"NFSU2","%s: %zu bytes, build stamp %08x, entry %08x%s: not the tested GOG exe (%u bytes), trying it",
+            NFS_EXE_NAME,file.size(),nt.FileHeader.TimeDateStamp,imageBase+opt.AddressOfEntryPoint,
+            entryLifted?"":" (not a lifted function: the GOG entry point is used)",NFS_EXE_SIZE);
+        d3d9AddNotice("This AlienShooter.exe is not the tested version (GOG 1.3.0.0).\n"
+                      "The port tries it anyway: it may not work. If you meet a bug, please open an issue:\n"
+                      "github.com/badcats72/alienshooter2-portmaster/issues (with log.txt)",0xFFD060FFu,25);
+    }
     memory->commit(imageBase,imageSize);
     imageRange(0,opt.SizeOfHeaders);
     if (opt.SizeOfHeaders>file.size()) throw GuestStop("Truncated PE headers");
@@ -727,7 +738,7 @@ void loadImage(const char* path) {
         if (uint64_t(sec.PointerToRawData)+sec.SizeOfRawData>file.size()) throw GuestStop("Truncated PE section");
         std::memcpy(ptr(imageBase+sec.VirtualAddress,sec.SizeOfRawData),file.data()+sec.PointerToRawData,sec.SizeOfRawData);
     }
-    entry=imageBase+opt.AddressOfEntryPoint;
+    entry=imageBase+(entryLifted?opt.AddressOfEntryPoint:0x16f91bu);   // 0x16f91b: the GOG exe's entry point
     // Guest VAs stay fixed; the 64-bit host base is ADDR's offset. No PE
     // relocation toward the host address and no executable x86 mapping.
     auto directory=opt.DataDirectory[PE_DIR_IMPORT];

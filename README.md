@@ -12,13 +12,21 @@ Alien Shooter 2: Reloaded (PC, GOG) statically recompiled to native ARM64 Linux,
 | **Survival: start of a game** | **Survival: two minutes in** |
 | <a href="images/survival-start.png"><img src="images/survival-start.png" width="360" alt="Survival start"></a> | <a href="images/survival-fight.png"><img src="images/survival-fight.png" width="360" alt="Survival fight"></a> |
 
-Anbernic RG34XX-SP, port 1.2.0, with the port's FPS counter. Click an image to see it at its real resolution.
+Anbernic RG34XX-SP, port 1.1.3, with the port's FPS counter. Click an image to see it at its real resolution.
+
+## Virtual keyboard and mouse speed: press R3
+
+<a href="images/virtual-keyboard.png"><img src="images/virtual-keyboard.png" width="480" alt="Virtual keyboard with the mouse speed bar"></a>
+
+Press **R3** (click the right stick) at any time to open the on-screen keyboard: you need it to type your profile name. The **MOUSE SPEED** bar above the keys sets how fast the right stick moves the pointer in the menus: go up from the top row of keys, then left / right. You can try the new speed with the right stick while the keyboard is open; it is remembered for your next sessions. R3 again closes the keyboard.
 
 ## Tested console
 
 | Console | Chip | CPU | GPU | OS | Render size |
 |---|---|---|---|---|---|
-| Anbernic RG34XX-SP (2 GB) | H700 | Cortex-A53 | Mali-G31 MP2 | Knulli Scarab | 800x600, shown at 640x480 |
+| Anbernic RG34XX-SP (2 GB) | H700 | Cortex-A53 | Mali-G31 MP2 | Knulli Scarab | 800x600 |
+
+The game runs at 800x600, its smallest mode. The RG34XX-SP's screen is 720x480, so the picture is scaled down to 640x480 to fit its height, with black bars on the sides.
 
 | Moment | Average FPS | Min |
 |---|---|---|
@@ -30,7 +38,7 @@ Anbernic RG34XX-SP, port 1.2.0, with the port's FPS counter. Click an image to s
 
 Measured with the port's own FPS counter while playing (the figures shown on the screenshots above).
 
-**Performance is average.** The game runs at its full 800x600 and the H700 is at its limit with it, on both the CPU and the GPU: it is playable, but not smooth in the biggest fights. Weaker chips such as the RK3326 (R36S, RG351, Odroid Go...) will be clearly slower; they are not supported for now.
+**Performance is average.** The game runs at its full 800x600 and the H700 is at its limit with it, on both the CPU and the GPU: it is playable, but not smooth in the biggest fights. On weaker chips such as the RK3326 (R36S, RG351...), performance will be clearly lower, and the game is not guaranteed to be playable there.
 
 **Other consoles are not tested.** The game only knows 4:3 screen modes, so it is always shown in 4:3: on a wider screen (3:2 like the RG34XX-SP, or 16:9) black bars on the sides cannot be avoided. If you try it on another console, please [open an issue](https://github.com/badcats72/alienshooter2-portmaster/issues) with your console, your OS and `ports/alienshooter2/log.txt`.
 
@@ -38,14 +46,14 @@ Measured with the port's own FPS counter while playing (the figures shown on the
 
 You must own the game. This port does not contain any of its data.
 
-The port was made and tested with the **GOG** release of Alien Shooter 2: Reloaded (English), whose `AlienShooter.exe` is file version 1.3.0.0, 2,166,784 bytes, MD5 `27f467c667b27a2b9fdb5468279f0a04`.
+The officially supported version is the **GOG** release of Alien Shooter 2: Reloaded (English). Its `AlienShooter.exe` reports file version 1.3.0.0 (the game's own Readme says v1.2): 2,166,784 bytes, MD5 `27f467c667b27a2b9fdb5468279f0a04`.
 
-The port is a translation of that exact executable: other releases (Steam, retail CD, other languages or patches, Alien Shooter 2: Vengeance) have a different `AlienShooter.exe` and are not supported for now.
+**Other versions** (Steam, retail CD, other languages or patches) may work: the port tries them anyway. At launch it tells you for a few seconds whether your `AlienShooter.exe` is the tested version or not. The port is a translation of the GOG executable, so another version works only as far as its code matches the GOG one: it can crash or misbehave, and nothing is guaranteed. If you try one, please [open an issue](https://github.com/badcats72/alienshooter2-portmaster/issues) with `ports/alienshooter2/log.txt`, whether it works or not. Alien Shooter 2: Vengeance is a different game and will not work.
 
 ## Install
 
 1. Unzip `AlienShooter2-ARM64-port.zip` into your `ports` folder (`roms/ports` on Knulli). You get `Alien Shooter 2 Reloaded.sh` and an `alienshooter2` folder.
-2. Copy everything from your game's folder (`AlienShooter.exe`, `*.res`, `*.cfg`, `Maps/`, `Music/`, `Vid/`, ...) into `alienshooter2/gamedata/`.
+2. Copy everything from your game's folder (`AlienShooter.exe`, `*.res`, `*.cfg`, `Maps/`, `Music/`, `Vid/`, ...) into `alienshooter2/gamedata/`. If you copy the game's folder itself into `gamedata/`, the launcher moves its content up.
 3. Refresh your game list and start **Alien Shooter 2 Reloaded**.
 4. To create your profile, press **R3** to open the virtual keyboard and type your name.
 5. In the game's options: graphics **LOW**, shaders **off**.
@@ -69,7 +77,7 @@ The port is a translation of that exact executable: other releases (Steam, retai
 | L2 + R2, or Select + R3 | FPS counter on / off |
 | Select + R1 | screenshot (`ports/alienshooter2/screenshot_N.ppm`) |
 
-At launch the port shows its version for a few seconds, and tells you when a newer release is out (one request to GitHub, nothing downloaded; offline, nothing is shown). While the game runs, the launcher raises the CPU and GPU clocks and puts them back on exit.
+At launch the port shows for a few seconds its version, whether your `AlienShooter.exe` is the tested version, and whether a newer release of the port is out (one request to GitHub, nothing downloaded; offline, nothing is shown). While the game runs, the launcher raises the CPU and GPU clocks and puts them back on exit.
 
 ## Options
 
@@ -87,7 +95,8 @@ Put them in `ports/alienshooter2/as2.env`, one `VARIABLE=value` per line:
 ## Known problems
 
 - Frame rate drops in the biggest fights (see above).
-- Only the GOG release is supported, and only the RG34XX-SP is tested.
+- Only the GOG release is officially supported; other versions may work, without guarantee (see [What you need](#what-you-need)).
+- Only the RG34XX-SP is tested.
 
 ## Building from source
 

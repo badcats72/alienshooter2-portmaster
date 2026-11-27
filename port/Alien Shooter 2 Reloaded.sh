@@ -47,11 +47,33 @@ exec > >(tee "$GAMEDIR/log.txt") 2>&1
 echo "Alien Shooter 2 Reloaded (recompiled), $(date)"
 uname -a
 
-if [ ! -f gamedata/AlienShooter.exe ] && [ ! -f gamedata/alienshooter.exe ]; then
-  echo "Game files not found: copy the GOG game into $GAMEDIR/gamedata/"
-  [ -n "$CUR_TTY" ] && printf "\033c\nAlien Shooter 2: copy the GOG game files into\n%s/gamedata/\n" "$GAMEDIR" > "$CUR_TTY"
+# The game's files: AlienShooter.exe in any case, at the top of gamedata/ or in a folder copied inside it (the game's
+# own folder, or a GOG installer's "app"), in which case that folder's content is moved up.
+mkdir -p gamedata
+findexe() { find "$1" -maxdepth "$2" -type f -iname alienshooter.exe 2>/dev/null | head -1; }
+EXE=$(findexe gamedata 1)
+if [ -z "$EXE" ]; then
+  EXE=$(findexe gamedata 4)
+  if [ -n "$EXE" ]; then
+    SRC=$(dirname "$EXE")
+    echo "Game files found in $SRC: moved up into gamedata/"
+    ( cd "$SRC" && for f in * .[!.]*; do [ -e "$f" ] || continue; [ -e "$GAMEDIR/gamedata/$f" ] && continue; mv -f "$f" "$GAMEDIR/gamedata/" 2>/dev/null; done )
+    EXE=$(findexe gamedata 1)
+  fi
+fi
+if [ -z "$EXE" ]; then
+  echo "Game files not found: copy the PC game into $GAMEDIR/gamedata/"
+  [ -n "$CUR_TTY" ] && printf "\033c\nAlien Shooter 2: copy the PC game files into\n%s/gamedata/\n" "$GAMEDIR" > "$CUR_TTY"
   sleep 5
   exit 1
+fi
+# Tested with the GOG exe (file version 1.3.0.0). Another release is tried anyway: the game shows a notice for its first
+# seconds, and it may not work.
+EXE_MD5=$(md5sum "$EXE" | cut -d' ' -f1)
+if [ "$EXE_MD5" = "27f467c667b27a2b9fdb5468279f0a04" ]; then
+  echo "AlienShooter.exe: the tested version (GOG 1.3.0.0)"
+else
+  echo "AlienShooter.exe: MD5 $EXE_MD5, $(stat -c %s "$EXE") bytes: not the tested version (27f467c667b27a2b9fdb5468279f0a04), trying it"
 fi
 
 # fo2.env-style overrides: optional ports/alienshooter2/as2.env, one VAR=value per line (# comments).

@@ -5,6 +5,13 @@ noticeable change the middle one (1.1.0 → 1.2.0), a big new feature the first 
 one place, `runtime/native/as2_version.h`: the game shows it for its first seconds, writes it at the top of `log.txt`,
 and `as2.aarch64 --version` prints it (the launcher compares it with the latest release).
 
+## 1.3.0 — 2026-11-27
+
+- **Other versions of the game are tried** instead of refused. At launch the game tells you for a few seconds whether
+  `AlienShooter.exe` is the tested GOG version (1.3.0.0) or not; another version may work, without guarantee.
+- The launcher finds `AlienShooter.exe` in any case, and moves the game's files up when its folder was copied into
+  `gamedata/`.
+
 ## 1.2.0 — 2026-11-27
 
 - **Mouse speed setting in game.** R3 opens the virtual keyboard with a bar above the keys: up from the top row,
