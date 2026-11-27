@@ -5,6 +5,14 @@ noticeable change the middle one (1.1.0 → 1.2.0), a big new feature the first 
 one place, `runtime/native/as2_version.h`: the game shows it for its first seconds, writes it at the top of `log.txt`,
 and `as2.aarch64 --version` prints it (the launcher compares it with the latest release).
 
+## 1.4.0 — 2026-11-27
+
+- **Profiles for other consoles in the launcher**, taken from the FlatOut 2 port: R36S on dArkOSen (KMSDRM, ALSA, the
+  text console released, Coreilabs' fix), GKD Pixel II on ROCKNIX (Wayland), RG351 on dArkOS (KMSDRM); an unknown
+  console lets SDL pick its video driver. Before, the launcher forced the RG34XX-SP's video driver everywhere.
+- `AS2_SWAP_ABXY=1` swaps A/B and X/Y (on by default on the GKD Pixel II and the RG351, whose mapping has them the
+  other way round).
+
 ## 1.3.1 — 2026-11-27
 
 - **New profiles start with details LOW and shadows off**, the fastest settings, instead of HIGH with shadows. The

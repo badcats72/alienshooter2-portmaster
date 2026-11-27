@@ -92,7 +92,29 @@ if [ -f as2.env ]; then
   done < as2.env
 fi
 
-export SDL_VIDEODRIVER="${SDL_VIDEODRIVER:-mali}"
+# Per console: video driver, and what each system needs (taken from the FlatOut 2 port, where they were tested).
+# The game always renders 800x600 (4:3); the port scales it to the screen, with bars on the sides of a wider one.
+# The console: /proc/cpuinfo, the device tree's model and compatible strings, and PortMaster's own detection.
+MODEL="$(grep -m1 '^Hardware' /proc/cpuinfo 2>/dev/null; tr '\000' ' ' < /proc/device-tree/model 2>/dev/null; tr '\000' ' ' < /proc/device-tree/compatible 2>/dev/null) ${DEVICE_NAME:-}"
+echo "Console: $MODEL"
+KMS_VT=0
+case "$MODEL" in
+  *RG34XX*) DEFAULT_DRIVER=mali ;;                                 # Knulli, RG34XX-SP: the tested console
+  *R36S*|*r36s*)   # RK3326, 640x480, dArkOSen. Community fix by Coreilabs for the FlatOut 2 port
+           # (github.com/coreilabs/flatout2-fix-r36s-darkosEN, MIT): KMSDRM, ALSA, the text console released.
+           DEFAULT_DRIVER=KMSDRM; KMS_VT=1
+           export SDL_AUDIODRIVER="${SDL_AUDIODRIVER:-alsa}" ALSOFT_DRIVERS="${ALSOFT_DRIVERS:-alsa}"
+           export SDL_VIDEO_GL_DRIVER="${SDL_VIDEO_GL_DRIVER:-libGLESv2.so}" SDL_VIDEO_EGL_DRIVER="${SDL_VIDEO_EGL_DRIVER:-libEGL.so}"
+           export AS2_CPU_BOOST="${AS2_CPU_BOOST:-0}" ;;           # as tested there: the system's CPU maximum
+  *Pixel2*) DEFAULT_DRIVER=wayland                                 # ROCKNIX under Sway, GKD Pixel II
+           export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/0-runtime-dir}" WAYLAND_DISPLAY="${WAYLAND_DISPLAY:-wayland-1}"
+           export AS2_SWAP_ABXY="${AS2_SWAP_ABXY:-1}" ;;           # its mapping has A/B and X/Y the other way round
+  *RG351*) DEFAULT_DRIVER=KMSDRM                                   # dArkOS, RK3326 (RG351P: 480x320 panel mounted rotated)
+           export AS2_SWAP_ABXY="${AS2_SWAP_ABXY:-1}" ;;
+  *)  # A console nobody has tested: SDL picks the video driver (mali when there is no DRM device).
+      DEFAULT_DRIVER=""; [ -e /dev/dri/card0 ] || DEFAULT_DRIVER=mali ;;
+esac
+[ -n "${SDL_VIDEODRIVER:-$DEFAULT_DRIVER}" ] && export SDL_VIDEODRIVER="${SDL_VIDEODRIVER:-$DEFAULT_DRIVER}"
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/var/run}"   # PipeWire's socket on Knulli
 [ -n "$sdl_controllerconfig" ] && export SDL_GAMECONTROLLERCONFIG="$sdl_controllerconfig"
 export NFSU2_SHOW_FPS="${AS2_SHOW_FPS:-0}"              # FPS counter at the top (Select + R3 toggles it; AS2_SHOW_FPS=1: on at launch)
@@ -164,12 +186,28 @@ fi
 ) &
 WATCH_PID=$!
 
+VT_STATE=""
 cleanup() {
   kill "$WATCH_PID" 2>/dev/null
-  for entry in $CLOCK_STATE; do wsys "${entry%%=*}" "${entry#*=}"; done
+  for entry in $CLOCK_STATE $VT_STATE; do wsys "${entry%%=*}" "${entry#*=}"; done
+  [ -n "$VT_STATE" ] && [ -w "$CUR_TTY" ] && printf '\033c\033[?25h' > "$CUR_TTY"
   sync
 }
 trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+# R36S profile (Coreilabs' fix): the text console released for KMSDRM while the game runs (put back on exit), and the
+# game's input read from the first console.
+if [ "$KMS_VT" = "1" ] && [ "${AS2_KMS_VT:-1}" != "0" ]; then
+  [ -w "$CUR_TTY" ] && printf '\033c\033[?25l' > "$CUR_TTY"
+  for bind in /sys/class/vtconsole/vtcon*/bind; do
+    [ -r "$bind" ] || continue
+    oldbind=$(cat "$bind")
+    wsys "$bind" 0 && VT_STATE="$VT_STATE $bind=$oldbind"
+  done
+  [ -r "$CUR_TTY" ] && exec < "$CUR_TTY"
+fi
 
 chmod +x ./as2.aarch64
 # The update check's answer (started above): the game shows "Update available" for its first seconds.

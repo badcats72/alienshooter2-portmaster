@@ -43,7 +43,7 @@ Measured with the port's own FPS counter while playing (the figures shown on the
 
 **Performance is average.** The game runs at its full 800x600 and the H700 is at its limit with it, on both the CPU and the GPU: it is playable, but not smooth in the biggest fights. On weaker chips such as the RK3326 (R36S, RG351...), performance will be clearly lower, and the game is not guaranteed to be playable there.
 
-**Other consoles are not tested.** The game only knows 4:3 screen modes, so it is always shown in 4:3: on a wider screen (3:2 like the RG34XX-SP, or 16:9) black bars on the sides cannot be avoided. If you try it on another console, please [open an issue](https://github.com/badcats72/alienshooter2-portmaster/issues) with your console, your OS and `ports/alienshooter2/log.txt`.
+**Other consoles are not tested.** The launcher has profiles for consoles that run the FlatOut 2 port, meant to let the game start there: the R36S on dArkOSen (with [Coreilabs](https://github.com/coreilabs/flatout2-fix-r36s-darkosEN)' fix), the GKD Pixel II on ROCKNIX and the RG351 on dArkOS; on other consoles, it lets the system pick the video driver. None of them has been tried with this game, and on their RK3326 chip the game will be much slower. The game only knows 4:3 screen modes, so it is always shown in 4:3: on a wider screen (3:2 like the RG34XX-SP, or 16:9) black bars on the sides cannot be avoided. If you try it on another console, please [open an issue](https://github.com/badcats72/alienshooter2-portmaster/issues) with your console, your OS and `ports/alienshooter2/log.txt`.
 
 ## What you need
 
@@ -94,12 +94,13 @@ Put them in `ports/alienshooter2/as2.env`, one `VARIABLE=value` per line:
 | `AS2_RENDER_SCALE` | 1 | 0.8: draw at 640x480 (faster, but the ground and blood textures turn blocky: not recommended) |
 | `AS2_UPDATE_CHECK` | 1 | 0: no check for a newer release at launch |
 | `AS2_CPU_BOOST` | 1 | 0: leave the CPU clock as the system sets it |
+| `AS2_SWAP_ABXY` | 0 (1 on GKD Pixel II and RG351) | 1: swap A/B and X/Y, for consoles whose mapping has them the other way round |
 
 ## Known problems
 
 - Frame rate drops in the biggest fights (see above).
 - Only the GOG release is officially supported; other versions may work, without guarantee (see [What you need](#what-you-need)).
-- Only the RG34XX-SP is tested.
+- Only the RG34XX-SP is tested; the profiles for other consoles are untested.
 
 ## Building from source
 

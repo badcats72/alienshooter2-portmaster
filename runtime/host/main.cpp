@@ -838,6 +838,13 @@ int main(int argc, char** argv) {
                 case SDL_CONTROLLERBUTTONDOWN:
                 case SDL_CONTROLLERBUTTONUP: {
                     const bool down = (event.type == SDL_CONTROLLERBUTTONDOWN);
+                    // AS2_SWAP_ABXY=1 (launcher, per console): this console's mapping reports A/B and X/Y the other way round.
+                    static const bool swapAbxy = [] { const char* e = std::getenv("AS2_SWAP_ABXY"); return e && e[0] == '1'; }();
+                    if (swapAbxy) {
+                        uint8_t& b = event.cbutton.button;
+                        b = b == SDL_CONTROLLER_BUTTON_A ? SDL_CONTROLLER_BUTTON_B : b == SDL_CONTROLLER_BUTTON_B ? SDL_CONTROLLER_BUTTON_A :
+                            b == SDL_CONTROLLER_BUTTON_X ? SDL_CONTROLLER_BUTTON_Y : b == SDL_CONTROLLER_BUTTON_Y ? SDL_CONTROLLER_BUTTON_X : b;
+                    }
                     if (down) {
                         const char* n = SDL_GameControllerGetStringForButton(static_cast<SDL_GameControllerButton>(event.cbutton.button));
                         std::printf("[NFSU2 PAD] %s\n", n ? n : "?");
