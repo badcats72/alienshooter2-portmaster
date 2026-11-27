@@ -5,6 +5,12 @@ noticeable change the middle one (1.1.0 → 1.2.0), a big new feature the first 
 one place, `runtime/native/as2_version.h`: the game shows it for its first seconds, writes it at the top of `log.txt`,
 and `as2.aarch64 --version` prints it (the launcher compares it with the latest release).
 
+## 1.3.1 — 2026-11-27
+
+- **New profiles start with details LOW and shadows off**, the fastest settings, instead of HIGH with shadows. The
+  launcher changes these defaults in the game's menu script (`gamedata/Maps/common_menu.lgc`, the original kept as
+  `common_menu.lgc.orig`); the Options menu's DEFAULT button gives the same values. Existing profiles keep theirs.
+
 ## 1.3.0 — 2026-11-27
 
 - **Other versions of the game are tried** instead of refused. At launch the game tells you for a few seconds whether

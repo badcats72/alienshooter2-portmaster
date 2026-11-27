@@ -75,6 +75,14 @@ if [ "$EXE_MD5" = "27f467c667b27a2b9fdb5468279f0a04" ]; then
 else
   echo "AlienShooter.exe: MD5 $EXE_MD5, $(stat -c %s "$EXE") bytes: not the tested version (27f467c667b27a2b9fdb5468279f0a04), trying it"
 fi
+# Game defaults for a new profile: details LOW and shadows off (the GOG script says HIGH and on). Existing profiles keep
+# their own settings; the menus' DEFAULT button gives the same values. The original is kept as common_menu.lgc.orig.
+LGC=$(find gamedata/Maps -maxdepth 1 -type f -iname common_menu.lgc 2>/dev/null | head -1)
+if [ -n "$LGC" ] && grep -q 'GetValI("GraphDetail", 2)\|GetValI("Shadows", true )' "$LGC"; then
+  [ -f "$LGC.orig" ] || cp "$LGC" "$LGC.orig"
+  sed -i 's/GetValI("GraphDetail", 2)/GetValI("GraphDetail", 0)/g; s/GetValI("Shadows", true )/GetValI("Shadows", false )/g; s/SetNewGraphDetail( 2, false );/SetNewGraphDetail( 0, false );/g; s|SetNewShadows( true/\*CurShadows\*/, true );|SetNewShadows( false/*CurShadows*/, true );|g' "$LGC"
+  echo "Game defaults set to details LOW, shadows off ($LGC)"
+fi
 
 # fo2.env-style overrides: optional ports/alienshooter2/as2.env, one VAR=value per line (# comments).
 if [ -f as2.env ]; then

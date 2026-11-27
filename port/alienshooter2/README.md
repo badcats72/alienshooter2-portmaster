@@ -25,7 +25,7 @@ Copy the contents of the GOG game folder (`AlienShooter.exe`, `*.res`, `Vid/`, `
 | L2 + R2, or Select + R3 | FPS counter on/off |
 | Select + R1 | screenshot (`screenshot_N.ppm` in this folder) |
 
-In the game's options: graphics LOW, shaders off.
+New profiles start with details LOW and shadows off (set by the launcher in `gamedata/Maps/common_menu.lgc`, original kept as `.orig`). A profile brought from a PC keeps its own settings: set them in Options > Graphics.
 
 ## Files
 

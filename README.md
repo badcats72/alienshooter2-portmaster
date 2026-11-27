@@ -2,6 +2,9 @@
 
 Alien Shooter 2: Reloaded (PC, GOG) statically recompiled to native ARM64 Linux, as a PortMaster-style port. You provide the game files, the port does the rest: nothing to compile.
 
+> [!IMPORTANT]
+> **Keep your expectations low.** This port is a way to *access* the game on a handheld, not a comfortable handheld version of it. The frame rate is uneven, with real drops in big fights, and the game was made for a keyboard and a mouse: the pad controls are a workaround, not a natural fit. It is playable, but do not expect a smooth experience.
+
 **Transparency:** this port was developed entirely with Claude, Anthropic's AI, which wrote the code. My own part was testing it on a real console, analysing the results and proposing improvements.
 
 [Download it from the Releases](https://github.com/badcats72/alienshooter2-portmaster/releases/latest).
@@ -56,7 +59,7 @@ The officially supported version is the **GOG** release of Alien Shooter 2: Relo
 2. Copy everything from your game's folder (`AlienShooter.exe`, `*.res`, `*.cfg`, `Maps/`, `Music/`, `Vid/`, ...) into `alienshooter2/gamedata/`. If you copy the game's folder itself into `gamedata/`, the launcher moves its content up.
 3. Refresh your game list and start **Alien Shooter 2 Reloaded**.
 4. To create your profile, press **R3** to open the virtual keyboard and type your name.
-5. In the game's options: graphics **LOW**, shaders **off**.
+5. New profiles start with details **LOW** and shadows **off**, the fastest settings: the launcher sets these defaults in the game's menu script (`Maps/common_menu.lgc`, original kept as `.orig`). If you bring a profile from your PC, set them yourself in Options > Graphics.
 
 **Update:** replace `alienshooter2/as2.aarch64` and `Alien Shooter 2 Reloaded.sh`. Your game files and saves stay as they are.
 
